@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今天吃什么？</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  background:linear-gradient(180deg,#F7F4F2 0%,#FFEAE5 100%);min-height:100vh}
+body::before{content:'';position:fixed;top:-120px;left:50%;transform:translateX(-50%);
+  width:400px;height:300px;background:radial-gradient(circle,rgba(255,127,102,.12)0%,transparent 70%);
+  pointer-events:none;z-index:0}
+.fc{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(255,127,102,.15);position:relative}
+@keyframes pg{0%,100%{box-shadow:0 8px 28px rgba(255,127,102,.35)}50%{box-shadow:0 8px 40px rgba(255,127,102,.5)}}
+@keyframes rb{0%,100%{transform:rotate(-8deg)scale(1)}25%{transform:rotate(8deg)scale(1.06)}50%{transform:rotate(-5deg)scale(1.03)}75%{transform:rotate(5deg)scale(1.05)}}
+@keyframes ft{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes ci{0%{opacity:0;transform:scale(.92) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-4px) rotate(var(--r,0deg))}}
+.ri{animation:rb .16s linear infinite;display:inline-block}
+.rt{animation:tf .12s ease}
+.ce{animation:ci .45s cubic-bezier(.22,1,.36,1) both}
+.tb{display:flex;background:#fff;border-radius:50px;padding:4px;box-shadow:0 2px 12px rgba(255,127,102,.08)}
+.ti{flex:1;text-align:center;padding:10px 0;border-radius:46px;font-size:.84rem;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:6px;user-select:none}
+.to{background:linear-gradient(135deg,#FF7F66,#FFA07A);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(255,127,102,.35)}
+.tf{color:#999;font-weight:500}
+.bn{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-top:1px solid rgba(255,127,102,.08);z-index:50}
+.bnv{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:.2s;padding:8px 0;user-select:none}
+.bnt{font-size:.68rem;margin-top:2px}
+.bd{display:none;width:4px;height:4px;background:#FF7F66;border-radius:50%;margin-top:3px}
+.sr{background:linear-gradient(135deg,rgba(255,250,248,.9),rgba(255,240,240,.9));border-radius:16px;box-shadow:0 2px 10px rgba(255,127,102,.06)}
+.mm{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.mm.show{display:flex!important}
+.mb{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:320px;box-shadow:0 15px 40px rgba(0,0,0,.12)}
+.fg::after{content:'';position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);width:70%;height:36px;background:radial-gradient(ellipse,rgba(255,127,102,.18)0%,transparent 70%);filter:blur(8px);pointer-events:none}
+.fs{background:linear-gradient(145deg,#FFFBF9,#FFF0EB);border-radius:16px;overflow:hidden;position:relative}
+.flt{animation:fl 3s ease-in-out infinite;position:absolute;z-index:20;background:rgba(255,255,255,.95);padding:4px 12px;border-radius:999px;font-size:.68rem;color:#888;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:nowrap}
+.fd1{animation-delay:0s}.fd2{animation-delay:1s}.fd3{animation-delay:2s}
+.sw{width:44px;height:24px;border-radius:12px;background:#DDD9D5;position:relative;cursor:pointer;transition:.25s;flex-shrink:0}
+.sw.on{background:#FF7F66}
+.sw::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .25s;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sw.on::after{left:22px}
+.io-btn{padding:8px 18px;border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:4px;border:none}
+.io-btn-primary{background:linear-gradient(135deg,#FF7F66,#FFA07A);color:white;box-shadow:0 3px 10px rgba(255,127,102,.25)}
+.io-btn-outline{background:#fff;color:#9ca3af;border:1px solid #e5e7eb}
+.io-row{display:flex;gap:10px;margin-top:14px;justify-content:center}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 24px;border-radius:999px;font-size:.8rem;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+
+<body>
+
+<!-- Toast提示 -->
+<div id="toast" class="toast"></div>
+
+<div id="app" style="max-width:420px;margin:0 auto;padding:20px 20px 112px 20px;min-height:100vh;position:relative;z-index:10">
+
+<header style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+  <div>
+    <h1 style="font-size:1.25rem;font-weight:800;color:#1f2937;letter-spacing:-.5px">🎯 今天吃什么？</h1>
+    <p style="font-size:.875rem;color:#9ca3af;margin-top:4px">命运正在为你安排一顿饭…</p>
+  </div>
+  <div onclick="goPage('history')" style="padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.8);font-size:.75rem;color:#9ca3af;cursor:pointer;box-shadow:0 2px 8px rgba(255,127,102,.08);user-select:none">📋 我的收藏</div>
+</header>
+
+<!-- Tab栏 -->
+<nav class="tb" style="margin-bottom:20px">
+  <div class="ti to" onclick="goPage('home')">🎲 抽盲盒</div>
+  <div class="ti tf" onclick="goPage('settings')">🍜 菜单管理</div>
+  <div class="ti tf" onclick="goPage('history')">⏰ 吃饭记录</div>
+</nav>
+
+<!-- 首页：初始大按钮 -->
+<div id="pg_home_init" style="display:flex;flex-direction:column;align-items:center;padding-top:56px;padding-bottom:32px">
+  <div onclick="doRoll()" style="width:165px;height:165px;border-radius:50%;
+    background:linear-gradient(135deg,#FF7F66,#FFA07A);
+    box-shadow:0 8px 28px rgba(255,127,102,.38);
+    color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;animation:pg 2.5s ease-in-out infinite;user-select:none">
+    <span style="font-size:2.6rem">🎲</span>
+    <span style="font-size:.82rem;letter-spacing:3px;margin-top:4px;font-weight:500">开始抽取</span>
+  </div>
+  <p style="margin-top:32px;font-size:.875rem;color:rgba(156,163,175,.8)">命运的齿轮开始转动…</p>
+</div>
+
+<!-- 首页：滚动动画 -->
+<div id="pg_home_roll" style="display:none;flex-direction:column;align-items:center;padding-top:64px;padding-bottom:40px">
+  <span class="ri" style="font-size:3.8rem">🎰</span>
+  <div id="rs" class="rt" style="font-size:1.125rem;font-weight:bold;margin-top:20px;color:#FF7F66;min-height:28px"></div>
+  <div id="rd" class="rt" style="font-size:.875rem;color:#9CA3AF;margin-top:4px;min-height:22px">命运正在抉择...</div>
+</div>
+
+<!-- 首页：结果卡片 -->
+<div id="pg_home_result" style="display:none">
+  <div class="ce">
+    <div class="fc" style="padding:20px">
+      <p id="res_tag" style="text-align:center;font-size:.875rem;margin-bottom:12px;letter-spacing:2px;color:#FFB088">✨ 命运选择了你 ✨</p>
+      <h2 id="res_name" style="text-align:center;font-size:1.25rem;font-weight:800;color:#1f2937;margin-bottom:4px"></h2>
+      <p id="res_dish" style="text-align:center;font-size:.875rem;font-weight:500;margin-bottom:20px;color:#6AB86A"></p>
+      <div class="fg" style="margin-bottom:24px">
+        <div class="fs" style="width:220px;height:180px;margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle,rgba(255,127,102,.15),transparent 70%);border-radius:16px"></div>
+          <img id="res_img" src="" style="position:relative;z-index:10;width:100%;height:100%;object-fit:cover;border-radius:16px" onerror="this.style.display='none'"/>
+          <span id="ft1" class="flt fd1" style="top:-2px;left:-8px;--r:-8deg"></span>
+          <span id="ft2" class="flt fd2" style="top:2px;right:-16px;--r:6deg"></span>
+          <span id="ft3" class="flt fd3" style="bottom:0;left:-20px;--r:-4deg"></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;padding-top:16px;margin-top:8px;border-top:1px solid rgba(255,127,102,.08)">
+        <div style="flex:1"><p style="font-size:.75rem;color:#9CA3AF;margin-bottom:6px">❤️ 推荐指数</p><p id="res_star" style="font-size:1.125rem;letter-spacing:3px;color:#FFB400"></p></div>
+        <div style="flex:1"><p style="font-size:.75rem;color:#9CA3AF;margin-bottom:6px">💡 推荐理由</p><p id="res_reason" style="font-size:.875rem;color:#6b7280;line-height:1.6"></p></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px">
+        <div onclick="doRetry()" style="flex:1;height:44px;border-radius:999px;background:#f3f4f6;font-size:.8125rem;color:#9ca3af;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none">🔄 再抽一次</div>
+        <div onclick="doEat()" style="flex:1;height:44px;border-radius:999px;background:linear-gradient(135deg,#FF7F66,#FFA07A);color:white;font-size:.8125rem;font-weight:700;cursor:pointer;box-shadow:0 6px 15px rgba(255,127,102,.4);display:flex;align-items:center;justify-content:center;user-select:none">✓ 就吃这个</div>
+        <div onclick="doSwap()" style="flex:1;height:44px;border-radius:999px;border:1px solid #e5e7eb;font-size:.8125rem;color:#9ca3af;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none">🏪 换一家类似</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 菜单管理页 -->
+<div id="pg_settings" style="display:none"></div>
+
+<!-- 记录页 -->
+<div id="pg_history" style="display:none"></div>
+
+<!-- 统计条 -->
+<div id="sb" class="sr" style="display:none;margin-top:20px;padding:14px 20px;font-size:.75rem">
+  <div style="display:flex;justify-content:space-between">
+    <span>📅 连续打卡 <strong id="sn" style="color:#FF7F66">0</strong> 天</span>
+    <span onclick="goPage('history')" style="color:#FF7F66;cursor:pointer">查看记录 ›</span>
+    <span>🎲 累计抽取 <strong id="tn" style="color:#FF7F66">0</strong> 次</span>
+  </div>
+</div>
+
+</div>
+
+<!-- 底部导航 -->
+<nav class="bn">
+  <div style="max-width:420px;margin:0 auto;display:flex;justify-content:space-around">
+    <div class="bnv" onclick="goPage('home')"><span style="font-size:1.3rem">🎲</span><span class="bnt" style="color:#FF7F66;font-weight:600">抽盲盒</span><div class="bd" style="display:block"></div></div>
+    <div class="bnv" onclick="goPage('settings')"><span style="font-size:1.3rem">🍜</span><span class="bnt" style="color:#9ca3af">菜单管理</span><div class="bd"></div></div>
+    <div class="bnv" onclick="goPage('history')"><span style="font-size:1.3rem">📅</span><span class="bnt" style="color:#9ca3af">吃饭记录</span><div class="bd"></div></div>
+  </div>
+</nav>
+
+<!-- 弹窗 -->
+<div id="mk" class="mm" onclick="if(event.target===this)closeModal()"><div id="mb" class="mb"></div></div>
+
+<!-- 隐藏的文件输入 -->
+<input type="file" id="fileImport" accept=".json" style="display:none" onchange="doImportFile(event)">
+
+<script>
+var IB='';
+var CI={"川湘菜":IB+"川湘菜.png","火锅冒菜":IB+"火锅冒菜麻辣烫.png","轻食":IB+"轻食.png","日韩料理":IB+"日韩料理.png","烧烤":IB+"烧烤.png","西餐":IB+"西餐.png","西式快餐":IB+"西式快餐 .png","小吃":IB+"小吃.png","饮品":IB+"饮品.png","中式家常":IB+"中式家常菜.png"};
+
+var DS=[
+  {n:"麦田归来·四季轻食",ic:"🥗",ct:"轻食",d:["鸡胸肉沙拉","牛油果沙拉","金枪鱼三明治","全麦三明治","低脂鸡肉碗"],on:true},
+  {n:"KPRO肯律轻食",ic:"🥙",ct:"轻食",d:["低脂鸡胸肉卷","牛油果鸡肉沙拉","全麦热狗","鲜虾藜麦碗","烤鸡胸肉碗"],on:true},
+  {n:"共禾之约·创意轻食",ic:"🌿",ct:"轻食",d:["烟熏三文鱼沙拉","低温慢烤牛肉碗","鸡胸肉藜麦碗","鲜虾牛油果碗","全麦帕尼尼"],on:true},
+  {n:"Super Model超模厨房",ic:"💪",ct:"轻食",d:["鸡胸肉波奇饭","三文鱼沙拉","牛肉蔬菜碗","虾仁藜麦饭","低脂鸡排饭"],on:true},
+  {n:"油梨树AvocadoTree",ic:"🥑",ct:"轻食",d:["牛油果吐司","牛油果沙拉","牛油果鸡肉卷","牛油果三明治","牛油果奶昔"],on:true},
+  {n:"超级碗FOODBOWL",ic:"🥙",ct:"轻食",d:["鸡肉谷物碗","牛肉谷物碗","三文鱼谷物碗","虾仁谷物碗","素食谷物碗"],on:true},
+  {n:"米村拌饭",ic:"🍱",ct:"中式家常",d:["石锅拌饭","安格斯牛肉拌饭","芝士拌饭","辣白菜拌饭","烤五花肉拌饭"],on:true},
+  {n:"李先生牛肉面",ic:"🍝",ct:"中式家常",d:["红烧牛肉面","椒盐牛肉面","麻酱拌面","咖喱牛肉面","番茄牛肉面"],on:true},
+  {n:"袁记云饺",ic:"🥟",ct:"中式家常",d:["鲜虾云吞","玉米鲜肉云吞","韭菜鲜肉云饺","虾仁云饺","香菇云吞"],on:true},
+  {n:"巴味小面",ic:"🍜",ct:"中式家常",d:["重庆小面","豌杂面","肥肠面","牛肉面","酸辣粉","担担面"],on:true},
+  {n:"煲仔皇煲仔饭专门店",ic:"🍚",ct:"中式家常",d:["腊味煲仔饭","排骨煲仔饭","滑鸡煲仔饭","牛肉煲仔饭","什锦煲仔饭"],on:true},
+  {n:"海底捞·拌饭",ic:"🍚",ct:"中式家常",d:["经典拌饭","番茄拌饭","麻辣拌饭","酸汤肥牛拌饭","咖喱鸡肉拌饭"],on:true},
+  {n:"鹿港小镇",ic:"🥘",ct:"中式家常",d:["三杯鸡","卤肉饭","油豆腐细粉","花生冰沙","蛋花汤"],on:true},
+  {n:"绿茶餐厅",ic:"🍵",ct:"中式家常",d:["绿茶烤鸡","面包诱惑","火焰虾","石锅沸腾饭","绿茶烤鱼"],on:true},
+  {n:"最成都川菜馆",ic:"🌶️",ct:"川湘菜",d:["水煮鱼","回锅肉","麻婆豆腐","宫保鸡丁","鱼香肉丝","辣子鸡"],on:true},
+  {n:"川婆娘·拒绝预制菜",ic:"🔥",ct:"川湘菜",d:["小炒黄牛肉","毛血旺","水煮肉片","辣子鸡丁","蒜泥白肉"],on:true},
+  {n:"芙蓉树下冒菜",ic:"🍲",ct:"川湘菜",d:["全家福冒菜","牛肉冒菜","毛肚冒菜","午餐肉冒菜","素菜冒菜"],on:true},
+  {n:"小谷姐姐麻辣烫",ic:"🫕",ct:"川湘菜",d:["麻辣烫","番茄麻辣烫","骨汤麻辣烫","酸辣麻辣烫","干拌麻辣烫"],on:true},
+  {n:"合湘田·湘味家常菜",ic:"🫕",ct:"川湘菜",d:["辣椒炒肉","剁椒鱼头","小炒黄牛肉","外婆菜炒鸡蛋","干锅花菜"],on:true},
+  {n:"糖水川菜",ic:"🍬",ct:"川湘菜",d:["水煮鱼","麻婆豆腐","回锅肉","宫保鸡丁","糖水冰粉","红糖糍粑"],on:true},
+  {n:"王婆大虾",ic:"🦐",ct:"火锅冒菜",d:["麻辣大虾","蒜蓉大虾","干锅大虾","咖喱大虾","十三香大虾"],on:true},
+  {n:"年轻20年·乡下菜馆",ic:"🥬",ct:"火锅冒菜",d:["土钵菜","农家小炒肉","手撕包菜","腊肉笋丝","酸豆角炒肉末"],on:true},
+  {n:"醉得意·山茶油炒土鸡",ic:"🐔",ct:"火锅冒菜",d:["山茶油炒土鸡","农家小炒肉","酸辣土豆丝","土鸡汤","蒸蛋"],on:true},
+  {n:"农乡烩·河南农家大烩菜",ic:"🫕",ct:"火锅冒菜",d:["大烩菜","胡辣汤","炸菜角","油馍头","豆沫"],on:true},
+  {n:"方中山胡辣汤",ic:"🍜",ct:"小吃",d:["胡辣汤+油饼","胡辣汤+肉盒","胡辣汤+水煎包","胡辣汤+包子","豆腐脑"],on:true}
+];
+
+var REASONS=["今天适合吃点清爽又有营养的！","来点热乎乎的暖胃吧～","高蛋白补充能量，元气满满","经典口味永远不会出错","换换口味，给味蕾一个惊喜","辛苦了，犒劳一下自己吧","简单吃点，轻松又满足"];
+var FTAGS=["高蛋白","饱腹感强","清爽低负担","经典必选"];
+var shops=[],hist=[],isRolling=false,lastResult=null;
+
+function loadLS(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function saveAll(){try{localStorage.setItem('fs',JSON.stringify(shops));localStorage.setItem('fh',JSON.stringify(hist));}catch(e){}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function getPool(){var r=[];for(var i=0;i<shops.length;i++)if(shops[i].on)for(var j=0;j<shops[i].d.length;j++)r.push({n:shops[i].n,ic:shops[i].ic,dish:shops[i].d[j],ct:shops[i].ct});return r;}
+
+// Toast提示
+function showToast(msg){
+  var t=document.getElementById('toast');
+  if(!t)return;
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2000);
+}
+
+// ===== 导出数据 =====
+function doExport(){
+  var data={shops:shops,history:hist,exportTime:new Date().toLocaleString('zh-CN'),version:1};
+  var json=JSON.stringify(data,null,2);
+  var blob=new Blob([json],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='吃什么-菜单数据_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📦 导出成功！');
+}
+
+// ===== 导入数据 =====
+function doImportClick(){
+  document.getElementById('fileImport').click();
+}
+
+function doImportFile(evt){
+  var file=evt.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      if(!data.shops||!Array.isArray(data.shops)){showToast('❌ 格式不对，请选择正确的导出文件');return;}
+      // 合并导入
+      var count=0;
+      for(var i=0;i<data.shops.length;i++){
+        var ns=data.shops[i];
+        var found=false;
+        for(var j=0;j<shops.length;j++){
+          if(shops[j].n===ns.n){
+            // 已存在则更新菜品列表
+            if(ns.d&&ns.d.length)shops[j].d=ns.d;
+            if(ns.ic)shops[j].ic=ns.ic;
+            if(ns.ct)shops[j].ct=ns.ct;
+            if(typeof ns.on==='boolean')shops[j].on=ns.on;
+            found=true;break;
+          }
+        }
+        if(!found){shops.push(ns);count++;}
+        else{count++;}
+      }
+      // 合并历史记录
+      if(data.history&&Array.isArray(data.history)){
+        var existTimes={};
+        for(var h=0;h<hist.length;h++){existTimes[hist[h].time+hist[h].shop]=true;}
+        for(var k=0;k<data.history.length;k++){
+          var key=data.history[k].time+data.history[k].shop;
+          if(!existTimes[key]){hist.push(data.history[k]);existTimes[key]=true;}
+        }
+      }
+      saveAll();
+      showToast('✅ 导入成功！共 '+count+' 家店铺');
+      rSett();
+    }catch(err){
+      showToast('❌ 读取失败：'+err.message);
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value=''; // 重置，允许重复选同一文件
+}
+
+// ===== 恢复默认 =====
+function doReset(){
+  if(!confirm('确定要恢复为默认菜单吗？\n你手动添加的店铺将被清除，已有菜品会保留。'))return;
+  var keepNames={};
+  for(var i=0;i<shops.length;i++){keepNames[shops[i].n]=shops[i];}
+  shops=JSON.parse(JSON.stringify(DS));
+  // 保留用户自定义店铺（DS中不存在的）
+  for(var j=0;j<Object.keys(keepNames).length;j++){
+    var name=Object.keys(keepNames)[j];
+    var isDefault=false;
+    for(var k=0;k<DS.length;k++){if(DS[k].n===name){isDefault=true;break;}}
+    if(!isDefault)shops.push(keepNames[name]);
+  }
+  saveAll();
+  showToast('🔄 已恢复默认菜单');
+  rSett();
+}
+
+// ===== 页面切换 =====
+function goPage(page){
+  var tabs=document.querySelectorAll('.tb .ti');
+  var pages=['home','settings','history'];
+  for(var i=0;i<tabs.length&&i<pages.length;i++){
+    tabs[i].className = pages[i]===page ? 'ti to' : 'ti tf';
+  }
+  var bns=document.querySelectorAll('.bnv');
+  for(var j=0;j<bns.length&&j<pages.length;j++){
+    var el=bns[j],t=el.querySelector('.bnt'),d=el.querySelector('.bd');
+    if(pages[j]===page){t.style.color='#FF7F66';t.style.fontWeight='600';d.style.display='block';}
+    else{t.style.color='#9ca3af';t.style.fontWeight='normal';d.style.display='none';}
+  }
+  document.getElementById('sb').style.display=(page==='home')?'block':'none';
+  document.getElementById('pg_home_init').style.display=(page==='home'&&!lastResult)?'flex':'none';
+  document.getElementById('pg_home_roll').style.display='none';
+  document.getElementById('pg_home_result').style.display=(page==='home'&&lastResult)?'block':'none';
+  document.getElementById('pg_settings').style.display=(page==='settings')?'block':'none';
+  document.getElementById('pg_history').style.display=(page==='history')?'block':'none';
+  if(page==='settings') rSett();
+  if(page==='history') rHist();
+  upStats();
+}
+
+// ===== 抽取 =====
+function doRoll(){
+  if(isRolling)return;
+  var pool=getPool();
+  if(!pool.length){alert('没有可用的店铺哦，去菜单管理开启一些吧');return;}
+  isRolling=true;
+  document.getElementById('pg_home_init').style.display='none';
+  document.getElementById('pg_home_result').style.display='none';
+  var rollDiv=document.getElementById('pg_home_roll');
+  rollDiv.style.display='flex';
+  var c=0,mx=24;
+  function tick(){
+    if(c>=mx){
+      isRolling=false;
+      var picked=pool[Math.floor(Math.random()*pool.length)];
+      lastResult=picked;
+      fillResult(picked);
+      rollDiv.style.display='none';
+      document.getElementById('pg_home_result').style.display='block';
+      return;
+    }
+    var it=pool[Math.floor(Math.random()*pool.length)];
+    document.getElementById('rs').textContent=it.ic+' '+it.n;
+    document.getElementById('rd').textContent=it.dish||'';
+    c++;
+    setTimeout(tick,50+c*10);
+  }
+  tick();
+}
+
+function fillResult(it){
+  var sn=Math.floor(Math.random()*3)+3;
+  document.getElementById('res_name').textContent=it.n;
+  document.getElementById('res_dish').textContent='🌿 '+(it.dish||'');
+  document.getElementById('res_star').textContent='★'.repeat(sn)+'☆'.repeat(5-sn);
+  document.getElementById('res_reason').textContent=REASONS[Math.floor(Math.random()*REASONS.length)];
+  document.getElementById('res_img').src=CI[it.ct]||CI['中式家常'];
+  var ft=FTAGS.slice().sort(function(){return Math.random()-.5});
+  document.getElementById('ft1').textContent=ft[0];
+  document.getElementById('ft2').textContent=ft[1];
+  document.getElementById('ft3').textContent=ft[2];
+}
+
+function doRetry(){lastResult=null;doRoll();}
+function doSwap(){lastResult=null;doRoll();}
+function doEat(){
+  if(!lastResult)return;
+  hist.unshift({shop:lastResult.n,icon:lastResult.ic,dish:lastResult.dish,time:new Date().toLocaleString('zh-CN')});
+  if(hist.length>60)hist.length=60;
+  saveAll();goPage('history');
+}
+
+// ===== 菜单管理 =====
+function rSett(){
+  var el=document.getElementById('pg_settings');
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
+    '<span style="font-size:1rem;font-weight:700;color:#1f2937">我的菜单</span>'+
+    '<div onclick="openAdd()" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#FF7F66,#FFA07A);color:white;font-size:1.25rem;cursor:pointer;box-shadow:0 3px 10px rgba(255,127,102,.3);display:flex;align-items:center;justify-content:center;user-select:none">+</div></div>';
+
+  // 数据管理按钮区
+  h+='<div class="fc" style="padding:16px;margin-bottom:16px">'+
+    '<p style="font-size:.8rem;font-weight:600;color:#9ca3af;margin-bottom:12px">📦 数据管理</p>'+
+    '<div class="io-row">'+
+      '<div class="io-btn io-btn-primary" onclick="doExport()">📤 导出数据</div>'+
+      '<div class="io-btn io-btn-outline" onclick="doImportClick()">📥 导入数据</div>'+
+      '<div class="io-btn io-btn-outline" onclick="doReset()">🔄 恢复默认</div>'+
+    '</div>'+
+    '<p style="font-size:.68rem;color:#ccc;margin-top:10px;text-align:center">导出JSON文件可发给朋友，对方导入即可同步菜单</p>'+
+  '</div>';
+
+  for(var si=0;si<shops.length;si++){
+    var s=shops[si],im=CI[s.ct]||CI['中式家常'];
+    h+='<div class="fc" style="padding:16px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+
+      '<div style="width:44px;height:44px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(145deg,#FFFBF9,#FFF0EB)"><img src="'+im+'" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'"/></div>'+
+      '<div style="min-width:0;flex:1"><p style="font-weight:700;font-size:.875rem;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.n)+'</p><p style="font-size:.75rem;color:#9ca3af;margin-top:2px">'+s.d.length+'道 · '+esc(s.ct)+'</p></div>'+
+      '<div class="sw '+(s.on?'on':'')+'" onclick="shops['+si+'].on=!shops['+si+'].on;saveAll();rSett()"></div>'+
+      '</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">';
+    for(var di=0;di<s.d.length;di++){
+      h+='<span style="padding:4px 10px;border-radius:999px;font-size:.72rem;background:#F7F4F2;color:#888;display:inline-flex;align-items:center;gap:2px">'+esc(s.d[di])+
+        '<span onclick="shops['+si+'].d.splice('+di+',1);saveAll();rSett()" style="cursor:pointer;font-weight:700;margin-left:2px;color:#FF7F66">×</span></span>';
+    }
+    h+='</div><div style="display:flex;gap:8px"><input id="di_'+si+'" placeholder="添加菜品" style="flex:1;padding:8px 12px;border-radius:999px;border:1px solid #eee;font-size:.8125rem;outline:none;background:#fafafa" />'+
+      '<div onclick="doAddD('+si+')" style="padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#FF7F66,#FFA07A);color:white;font-size:.75rem;font-weight:600;cursor:pointer;user-select:none">添加</div></div></div>';
+  }
+  el.innerHTML=h;
+}
+
+function doAddD(i){
+  var inp=document.getElementById('di_'+i);if(!inp)return;
+  var v=inp.value.trim();if(!v||!shops[i])return;
+  if(shops[i].d.indexOf(v)>=0){alert('已有此菜品');return;}
+  shops[i].d.push(v);saveAll();rSett();
+}
+
+function openAdd(){
+  var opts='';Object.keys(CI).forEach(function(k){opts+='<option value="'+k+'">'+k+'</option>';});
+  document.getElementById('mb').innerHTML=
+    '<p style="font-size:1rem;font-weight:700;margin-bottom:16px;color:#1f2937">添加新店铺</p>'+
+    '<input id="nn" placeholder="店铺名称" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid #eee;font-size:.875rem;outline:none;background:#fafafa;margin-bottom:12px" />'+
+    '<input id="ni" placeholder="emoji图标" value="🍽️" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid #eee;font-size:.875rem;outline:none;background:#fafafa;margin-bottom:12px" />'+
+    '<select id="nc" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid #eee;font-size:.875rem;outline:none;background:#fafafa;margin-bottom:16px">'+opts+'</select>'+
+    '<div style="display:flex;gap:12px">'+
+      '<div onclick="closeModal()" style="flex:1;padding:12px;border-radius:999px;font-size:.875rem;font-weight:600;background:#f5f3f0;color:#888;cursor:pointer;text-align:center">取消</div>'+
+      '<div onclick="confirmAdd()" style="flex:1;padding:12px;border-radius:999px;font-size:.875rem;font-weight:700;background:linear-gradient(135deg,#FF7F66,#FFA07A);color:white;cursor:pointer;text-align:center">确定</div>'+
+    '</div>';
+  document.getElementById('mk').classList.add('show');
+}
+
+function confirmAdd(){
+  var n=document.getElementById('nn').value.trim();
+  var ic=document.getElementById('ni').value.trim()||'🍽️';
+  var ct=document.getElementById('nc').value;
+  if(!n)return;
+  for(var i=0;i<shops.length;i++){if(shops[i].n===n){alert('该店铺已存在');return;}}
+  shops.push({n:n,ic:ic,ct:ct,d:[],on:true});
+  saveAll();closeModal();rSett();
+}
+
+function closeModal(){document.getElementById('mk').classList.remove('show');}
+
+// ===== 记录 =====
+function calcStreak(){
+  if(!hist.length)return 0;var st=1;
+  for(var i=1;i<hist.length;i++){
+    var d1=new Date(hist[i-1].time).toDateString(),d2=new Date(hist[i].time).toDateString();
+    var diff=Math.round((new Date(d1)-new Date(d2))/86400000);
+    if(diff===1)st++;else if(diff>1)break;
+  }return st;
+}
+
+function rHist(){
+  var el=document.getElementById('pg_history');
+  if(!hist.length){
+    el.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;padding-top:80px;color:#d1d5db"><div style="font-size:3.5rem;margin-bottom:12px;opacity:.3">🍽️</div><p style="font-size:.875rem;text-align:center">还没有抽过哦<br><span style="font-size:.75rem">快去试试吧！</span></p></div>';
+    return;
+  }
+  var rows='';
+  for(var i=0;i<hist.length;i++){
+    var x=hist[i],fs=null;
+    for(var k=0;k<shops.length;k++){if(shops[k].n===x.shop){fs=shops[k];break;}}
+    var cat=(fs&&fs.ct)||'中式家常',imSrc=CI[cat]||CI['中式家常'];
+    rows+='<div class="fc" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(145deg,#FFFBF9,#FFF0EB)"><img src="'+imSrc+'" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'"/></div><div style="min-width:0;flex:1"><p style="font-weight:700;font-size:.875rem;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.shop)+'</p><p style="font-size:.75rem;color:#9ca3af;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.dish||'')+'</p></div><span style="font-size:.68rem;color:#9ca3af;flex-shrink:0">'+(x.time||'').slice(5,-3)+'</span></div>';
+  }
+  el.innerHTML=rows;
+}
+
+function upStats(){
+  var s=document.getElementById('sn'),t=document.getElementById('tn');
+  if(s)s.textContent=calcStreak();
+  if(t)t.textContent=hist.length;
+}
+
+// ===== INIT =====
+try{shops=loadLS('fs',JSON.parse(JSON.stringify(DS)));hist=loadLS('fh',[]);}
+catch(e){shops=JSON.parse(JSON.stringify(DS));hist=[];}
+goPage('home');
+</script>
+</body>
+</html>
